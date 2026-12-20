@@ -18,11 +18,10 @@ a device yet. Android device proof comes first, then iOS proof.
 
 ## Install
 
-npm publishing is not approved yet, so install from GitHub or from a
-local folder for now.
+Install version 0.1.0 from npm:
 
 ```sh
-npm install github:Rizzbase/react-native
+npm install rizzbase-react-native
 npm install react-native-quick-crypto react-native-fs
 ```
 
