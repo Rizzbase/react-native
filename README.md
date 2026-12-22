@@ -10,18 +10,38 @@ field data that must survive bad network.
 
 ## Status
 
-Version 0.1.0. The core is pure TypeScript and fully tested in Node,
-including the V1 conformance vector byte exact and cross opening a
-file with the Ruby SDK. The React Native adapter is scaffolded
-against native peer packages and typechecks, but it has not run on
-a device yet. Android device proof comes first, then iOS proof.
+Version 0.1.1 patch release prepared. The core is pure TypeScript
+and fully tested in Node, including the V1 conformance vector byte
+exact and cross opening a file with the Ruby SDK.
+
+Android device proof passed on 22 December 2026. A development
+build carrying this patch ran on a real Android device, Android
+version 37, and passed all 8 proof steps: create sealed file,
+insert sale and stock records, reopen and read back, update and
+delete persisted, wrong passphrase rejected, tampered file
+rejected, no plaintext visible in the file, and persistence
+across a full app restart. iOS proof remains open.
+
+Honest limit: the published 0.1.0 package is defective. Its npm
+tarball shipped without the dist folder, Metro could not resolve
+its subpath export, and its adapter loaded peers with a dynamic
+require Metro cannot bundle. The device proof used a local build
+with these fixes. Do not build a real app on 0.1.0. Use 0.1.1
+once it is published to npm.
 
 ## Install
 
-Install version 0.1.0 from npm:
+Once 0.1.1 is published:
 
 ```sh
 npm install rizzbase-react-native
+npm install react-native-quick-crypto react-native-fs
+```
+
+Until then, install from GitHub:
+
+```sh
+npm install github:Rizzbase/react-native
 npm install react-native-quick-crypto react-native-fs
 ```
 
@@ -105,7 +125,7 @@ This is the simple version, on purpose.
 - One writer at a time. There is no file lock or multi writer safety. Do not open the same file from two places and save from both.
 - No passphrase recovery and no key rotation. Lose the passphrase, lose the data. Wrong passphrase and damaged file look the same, by design.
 - Brainrot encoding adds no secrecy. The encryption is the protection.
-- Native adapter untested on device yet. Development build required, Expo Go does not work.
+- Android adapter device tested in a proof build on 22 December 2026, all 8 steps passed including restart. iOS not tested yet. Development build required, Expo Go does not work.
 
 ## Development
 
@@ -123,4 +143,5 @@ opening with the Ruby SDK when Ruby is present.
 ## License
 
 MIT. Site: https://rizzbase.tech
+
  --- [Website](https://www.rizzbase.tech) · [SDKs](https://www.rizzbase.tech/sdks/) · [Tools](https://www.rizzbase.tech/tools/) · [Electron store guide](https://www.rizzbase.tech/electron-store/)
