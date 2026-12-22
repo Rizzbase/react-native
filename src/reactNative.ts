@@ -8,11 +8,20 @@
 //   react-native-quick-crypto  for PBKDF2, AES 256 GCM and random bytes
 //   react-native-fs            for file storage in the app sandbox
 //
-// This file is scaffolded cleanly against those package shapes and
-// typechecks here, but it has not run on a device yet. Android
-// device proof and iOS proof remain open until Paul approves that
-// testing round.
+// Device proof: on 22 December 2026 a development build carrying
+// the static import patch in this file passed all 8 proof steps on
+// a real Android device (Android version 37), including restart
+// persistence, wrong passphrase rejection, tamper rejection and no
+// plaintext in the sealed file. The published 0.1.0 package does
+// not carry this patch and its tarball shipped without dist, so
+// use the 0.1.1 patch release once it is published. iOS proof
+// remains open.
 import { ITERATIONS, type PlatformAdapter } from "./index.js";
+// Static imports are required: Metro cannot bundle a dynamic
+// require with a variable name, which is why 0.1.0 could never
+// load its peers in a real app.
+import QuickCryptoModule from "react-native-quick-crypto";
+import RNFSModule from "react-native-fs";
 
 // Minimal shapes of the peer packages, declared locally so this
 // package typechecks without installing native dependencies.
@@ -46,15 +55,19 @@ interface RNFS {
 }
 
 function load<T>(name: string): T {
-  try {
-    // Dynamic require keeps the core free of native imports.
-    return require(name) as T;
-  } catch {
+  const mod: unknown =
+    name === "react-native-quick-crypto"
+      ? QuickCryptoModule
+      : name === "react-native-fs"
+        ? RNFSModule
+        : undefined;
+  if (!mod) {
     throw new Error(
       `Rizzbase React Native adapter needs the peer package ${name}. ` +
         "Install it in the app and use a development build, not Expo Go.",
     );
   }
+  return ((mod as { default?: unknown }).default ?? mod) as T;
 }
 
 function concat(parts: Uint8Array[]): Uint8Array {
