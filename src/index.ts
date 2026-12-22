@@ -298,8 +298,11 @@ export class Database {
   /** Create a lobby, a named collection. Returns its id. */
   async createLobby(name: string): Promise<string> {
     if (!name.trim() || name.length > 256) throw new InvalidArgument("invalid lobby name");
-    const raw = await this.adapter.crypto.randomBytes(8);
-    const id = Array.from(raw, (b) => b.toString(16).padStart(2, "0")).join("");
+    let id = "";
+    do {
+      const raw = await this.adapter.crypto.randomBytes(8);
+      id = Array.from(raw, (b) => b.toString(16).padStart(2, "0")).join("");
+    } while (Object.prototype.hasOwnProperty.call(this.project.lobbies, id));
     this.project.lobbies[id] = {
       id,
       name,
@@ -314,7 +317,8 @@ export class Database {
   }
 
   async deleteLobby(lobbyId: string): Promise<this> {
-    if (!this.project.lobbies[lobbyId]) throw new NotFound(`lobby ${lobbyId}`);
+    if (!Object.prototype.hasOwnProperty.call(this.project.lobbies, lobbyId))
+      throw new NotFound(`lobby ${lobbyId}`);
     delete this.project.lobbies[lobbyId];
     return this;
   }
@@ -323,7 +327,8 @@ export class Database {
   async insert(lobbyId: string, id: string, data: JsonValue): Promise<this> {
     this.checkId(id);
     const lobby = this.fetchLobby(lobbyId);
-    if (id in lobby.yaps) throw new AlreadyExists(`document ${id}`);
+    if (Object.prototype.hasOwnProperty.call(lobby.yaps, id))
+      throw new AlreadyExists(`document ${id}`);
     lobby.yaps[id] = jsonCopy(data);
     return this;
   }
@@ -337,7 +342,7 @@ export class Database {
 
   async get<T extends JsonValue = JsonValue>(lobbyId: string, id: string): Promise<Document<T>> {
     const yaps = this.fetchLobby(lobbyId).yaps;
-    if (!(id in yaps)) throw new NotFound(`document ${id}`);
+    if (!Object.prototype.hasOwnProperty.call(yaps, id)) throw new NotFound(`document ${id}`);
     return { id, data: jsonCopy(yaps[id]) as T };
   }
 
@@ -351,13 +356,15 @@ export class Database {
 
   async delete(lobbyId: string, id: string): Promise<this> {
     const yaps = this.fetchLobby(lobbyId).yaps;
-    if (!(id in yaps)) throw new NotFound(`document ${id}`);
+    if (!Object.prototype.hasOwnProperty.call(yaps, id)) throw new NotFound(`document ${id}`);
     delete yaps[id];
     return this;
   }
 
   private fetchLobby(lobbyId: string): Lobby {
-    const lobby = this.project.lobbies[lobbyId];
+    const lobby = Object.prototype.hasOwnProperty.call(this.project.lobbies, lobbyId)
+      ? this.project.lobbies[lobbyId]
+      : undefined;
     if (!lobby) throw new NotFound(`lobby ${lobbyId}`);
     if (!lobby.yaps) lobby.yaps = {};
     return lobby;
@@ -365,6 +372,9 @@ export class Database {
 
   private checkId(id: string): void {
     if (!id.trim() || id.length > 128) throw new InvalidArgument("invalid document id");
+    // Reserved keys would reach Object.prototype instead of storage.
+    if (id === "__proto__" || id === "constructor" || id === "prototype")
+      throw new InvalidArgument("invalid document id");
   }
 }
 
