@@ -1,6 +1,10 @@
 # Rizzbase for React Native
 
+**Build without limits. Own what you build.**
+
 The database that never phones home.
+
+Your database. Your device. Your keys.
 
 Simple React Native SDK for Rizzbase. One encrypted `.rizz` file on
 the phone. No server. No account. Records stay sealed on the device
